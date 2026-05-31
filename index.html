@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Business English Studio | Matching + Word Bank Cloze</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none; /* avoid accidental text selection on cards but inputs/clicks work */
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Roboto', 'Poppins', system-ui, sans-serif;
+            background: linear-gradient(145deg, #eef2f9 0%, #e0e8f0 100%);
+            margin: 0;
+            padding: 24px 20px;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .game-container {
+            max-width: 1400px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(2px);
+            border-radius: 64px;
+            box-shadow: 0 25px 45px -15px rgba(0, 0, 0, 0.2);
+            padding: 28px 28px 40px;
+            transition: 0.2s;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 2rem;
+            font-weight: 700;
+            margin: 0 0 8px;
+            background: linear-gradient(135deg, #1e3c72, #2b4e7a);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            letter-spacing: -0.3px;
+        }
+
+        .subhead {
+            text-align: center;
+            color: #2c5a6e;
+            font-weight: 500;
+            border-bottom: 2px solid #cbdde9;
+            display: inline-block;
+            width: auto;
+            margin: 0 auto 20px;
+            padding-bottom: 8px;
+        }
+
+        /* Match Section */
+        .match-section {
+            background: #ffffffdd;
+            border-radius: 48px;
+            padding: 24px 20px 32px;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.05);
+            margin-bottom: 30px;
+        }
+
+        .match-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+            gap: 12px;
+        }
+
+        .match-header h2 {
+            font-size: 1.6rem;
+            font-weight: 600;
+            color: #1f4870;
+            margin: 0;
+        }
+
+        .progress-badge {
+            background: #e2ebf3;
+            padding: 6px 18px;
+            border-radius: 40px;
+            font-weight: 600;
+            color: #1f5e7e;
+            font-size: 0.9rem;
+        }
+
+        .match-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 32px;
+            justify-content: center;
+        }
+
+        .column {
+            flex: 1;
+            min-width: 260px;
+            background: #ffffff;
+            border-radius: 36px;
+            padding: 18px 12px 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            border: 1px solid #dee9f2;
+        }
+
+        .column h3 {
+            text-align: center;
+            font-weight: 700;
+            color: #2c6280;
+            margin: 0 0 18px 0;
+            font-size: 1.3rem;
+        }
+
+        .card-list {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 40px;
+            padding: 14px 16px;
+            font-size: 0.95rem;
+            font-weight: 500;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 2px solid #cfe0ed;
+            color: #1f3a4b;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+        }
+
+        .card:hover {
+            transform: translateY(-3px);
+            border-color: #789bb8;
+            box-shadow: 0 10px 18px rgba(0, 0, 0, 0.08);
+        }
+
+        .card.selected {
+            background: #d9ecfc;
+            border-color: #2c7da0;
+            box-shadow: 0 0 0 3px rgba(44,125,160,0.2);
+            color: #0a4b6e;
+        }
+
+        .card.matched {
+            background: #c8e6d9;
+            border-color: #2e7d5e;
+            color: #1d543f;
+            text-decoration: line-through;
+            text-decoration-thickness: 2px;
+            cursor: default;
+            opacity: 0.8;
+            transform: none;
+        }
+
+        .card.matched:hover {
+            transform: none;
+        }
+
+        .reset-btn {
+            background: #eef2f8;
+            border: none;
+            padding: 10px 28px;
+            border-radius: 60px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: #2a5f7a;
+            cursor: pointer;
+            transition: 0.2s;
+            margin-top: 24px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .reset-btn:hover {
+            background: #d0e0ed;
+            transform: scale(0.97);
+        }
+
+        .message-area {
+            text-align: center;
+            margin-top: 20px;
+            font-weight: 500;
+            color: #1c6c8c;
+            background: #e8f0fe;
+            padding: 10px 16px;
+            border-radius: 48px;
+            width: fit-content;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        /* Fill blank section - Word Bank style */
+        .fill-section {
+            background: #ffffffea;
+            border-radius: 48px;
+            padding: 24px 28px 36px;
+            margin-top: 20px;
+            box-shadow: 0 18px 32px rgba(0, 0, 0, 0.1);
+            border: 1px solid #cce2f0;
+            transition: 0.2s;
+        }
+
+        .fill-header {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #1f5270;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-left: 6px solid #3e8db0;
+            padding-left: 20px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+        }
+
+        .summary-text {
+            background: #f9fbfe;
+            padding: 28px 24px;
+            border-radius: 36px;
+            font-size: 1rem;
+            line-height: 1.75;
+            color: #1f2f3e;
+            border: 1px solid #deecf5;
+            margin-bottom: 28px;
+        }
+
+        .fill-slot {
+            display: inline-block;
+            min-width: 140px;
+            background: #fff2db;
+            border: 2px dashed #d9b48b;
+            border-radius: 40px;
+            padding: 5px 14px;
+            margin: 0 4px;
+            font-weight: 600;
+            color: #b45f2b;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.1s;
+            font-family: monospace;
+            font-size: 0.9rem;
+        }
+        .fill-slot:hover {
+            background: #ffebc2;
+            border-color: #c97e3a;
+        }
+        .fill-slot.filled {
+            background: #e6f4ea;
+            border: 2px solid #2e7d5e;
+            color: #1e5a41;
+        }
+
+        /* Word Bank Box - exactly 5 correct terms, shuffled */
+        .wordbank-box {
+            background: #eef3fc;
+            border-radius: 48px;
+            padding: 20px 24px;
+            margin: 20px 0 24px;
+            border: 2px solid #bbd4f0;
+            box-shadow: inset 0 1px 2px #0001, 0 6px 12px rgba(0,0,0,0.05);
+        }
+        .wordbank-title {
+            font-weight: 700;
+            font-size: 1.2rem;
+            color: #2a6285;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .wordbank-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: center;
+        }
+        .word-btn {
+            background: white;
+            border: 2px solid #8fb1cc;
+            padding: 8px 20px;
+            border-radius: 60px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: #1f4a6e;
+            cursor: pointer;
+            transition: all 0.15s;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+        }
+        .word-btn:hover {
+            background: #e0f0fe;
+            transform: scale(1.02);
+            border-color: #2c7da0;
+        }
+        .word-btn.active-word {
+            background: #2c7da0;
+            color: white;
+            border-color: #145c7a;
+            box-shadow: 0 4px 10px rgba(44,125,160,0.3);
+        }
+        .action-buttons {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+        .check-btn, .clear-fill-btn {
+            background: #2c7da0;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 40px;
+            font-weight: bold;
+            font-size: 0.9rem;
+            color: white;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .clear-fill-btn {
+            background: #5e7c8c;
+        }
+        .clear-fill-btn:hover {
+            background: #3f5e6e;
+        }
+        .check-btn:hover {
+            background: #1f6080;
+        }
+        .feedback {
+            margin-top: 20px;
+            font-weight: 500;
+            background: #eef4fa;
+            border-radius: 32px;
+            padding: 12px;
+            text-align: center;
+        }
+        footer {
+            text-align: center;
+            margin-top: 28px;
+            font-size: 0.8rem;
+            color: #5c7995;
+        }
+        @media (max-width: 760px) {
+            .game-container { padding: 16px; }
+            .card { font-size: 0.85rem; }
+            .fill-slot { min-width: 110px; font-size: 0.8rem; padding: 4px 10px; }
+            .word-btn { padding: 6px 14px; font-size: 0.8rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="game-container" id="gameApp">
+    <h1>📬 Business English Studio</h1>
+    <div style="text-align: center; margin-bottom: 8px;">
+        <span class="subhead">🔗 Match Chinese ↔ English → Unlock Word Bank Cloze (5 key terms)</span>
+    </div>
+
+    <!-- MATCHING GAME AREA -->
+    <div class="match-section">
+        <div class="match-header">
+            <h2>🎯 Sentence Pairing</h2>
+            <span class="progress-badge" id="pairProgress">✅ Matched 0 / 5</span>
+        </div>
+        <div class="match-grid" id="matchGrid"></div>
+        <div style="display: flex; justify-content: center;">
+            <button class="reset-btn" id="resetGameBtn">⟳ Reset Game & Clear Fill</button>
+        </div>
+        <div class="message-area" id="matchMessage"></div>
+    </div>
+
+    <!-- Container for Fill-in-the-blank (hidden until 5 matches) -->
+    <div id="fillBlankContainer" style="display: none;"></div>
+    <footer>💡 Complete all 5 pairs first → a Word Bank cloze appears. <br> 📦 Word bank contains exactly the 5 correct answers (shuffled). Click a word, then click a blank to fill.</footer>
+</div>
+
+<script>
+    // ---------- 1. Five sentence pairs (matching) based on user input ----------
+    const pairsData = [
+        { chn: "我们终于达成了协议。", eng: "We have finally reached an agreement." },
+        { chn: "从你们认真的态度中，我理解为什么贵公司在这个领域享有很高的声誉。", eng: "From your serious attitude, I understand why your company enjoys high prestige in this field." },
+        { chn: "我认为我们选择与你们合作是明智的。", eng: "I think we've made a wise choice to cooperate with you." },
+        { chn: "我们需要检查所有的项目，以确保没有遗漏。", eng: "We need to check all the items to make sure nothing has been overlooked." },
+        { chn: "签署后具有法律效力。", eng: "They have legal effect after the signature." }
+    ];
+
+    let leftItems = [];
+    let rightItems = [];
+    let currentSelected = { side: null, id: null };
+    let matchedCount = 0;
+    let gameCompleted = false;
+    let fillUnlocked = false;
+
+    const matchGrid = document.getElementById('matchGrid');
+    const pairProgressSpan = document.getElementById('pairProgress');
+    const matchMessageDiv = document.getElementById('matchMessage');
+    const resetBtn = document.getElementById('resetGameBtn');
+    const fillContainer = document.getElementById('fillBlankContainer');
+
+    // Helper shuffle
+    function shuffleArray(arr) {
+        for (let i = arr.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+    }
+
+    function initData() {
+        const newLeft = pairsData.map((item, idx) => ({
+            id: `l_${idx}`,
+            text: item.chn,
+            pairId: idx,
+            matched: false,
+        }));
+        const newRight = pairsData.map((item, idx) => ({
+            id: `r_${idx}`,
+            text: item.eng,
+            pairId: idx,
+            matched: false
+        }));
+        leftItems = shuffleArray([...newLeft]);
+        rightItems = shuffleArray([...newRight]);
+        matchedCount = 0;
+        gameCompleted = false;
+        fillUnlocked = false;
+        currentSelected = { side: null, id: null };
+        fillContainer.style.display = 'none';
+        fillContainer.innerHTML = '';
+        matchMessageDiv.innerHTML = '';
+        updateProgressDisplay();
+    }
+
+    function updateProgressDisplay() {
+        pairProgressSpan.innerText = `✅ Matched ${matchedCount} / 5`;
+        if (matchedCount === 5 && !gameCompleted) {
+            gameCompleted = true;
+            matchMessageDiv.innerHTML = '🎉 Perfect! All sentences matched! 🎉<br> Unlocked: Word Bank Cloze Exercise (below).';
+            unlockFillInTheBlank();
+        } else if (matchedCount !== 5 && gameCompleted) {
+            gameCompleted = false;
+            if (fillContainer.style.display !== 'none') {
+                fillContainer.style.display = 'none';
+                fillContainer.innerHTML = '';
+            }
+            matchMessageDiv.innerHTML = '';
+        }
+    }
+
+    function tryMatch(leftItem, rightItem) {
+        if (leftItem.matched || rightItem.matched) {
+            matchMessageDiv.innerHTML = '⚠️ One of these cards is already matched. Reset if needed.';
+            return false;
+        }
+        if (leftItem.pairId === rightItem.pairId) {
+            leftItem.matched = true;
+            rightItem.matched = true;
+            matchedCount++;
+            currentSelected = { side: null, id: null };
+            renderMatchingGame();
+            updateProgressDisplay();
+            matchMessageDiv.innerHTML = '✔️ Correct match! Great job.';
+            return true;
+        } else {
+            matchMessageDiv.innerHTML = '❌ Incorrect match. Try again! Pay attention to meaning.';
+            currentSelected = { side: null, id: null };
+            renderMatchingGame();
+            return false;
+        }
+    }
+
+    function handleCardClick(side, id) {
+        if (gameCompleted && matchedCount === 5) {
+            matchMessageDiv.innerHTML = '🏆 All pairs completed! Click "Reset Game" to practice again.';
+            return;
+        }
+        let item = null;
+        if (side === 'left') item = leftItems.find(i => i.id === id);
+        else item = rightItems.find(i => i.id === id);
+        if (!item || item.matched) {
+            matchMessageDiv.innerHTML = '🔒 This card is already paired.';
+            return;
+        }
+
+        if (currentSelected.side === null) {
+            currentSelected = { side, id };
+            renderMatchingGame();
+            matchMessageDiv.innerHTML = `👉 Selected: "${item.text.substring(0, 45)}..." — now click a card on the opposite side.`;
+            return;
+        }
+
+        const selectedSide = currentSelected.side;
+        const selectedId = currentSelected.id;
+        if (selectedSide === side && selectedId === id) {
+            currentSelected = { side: null, id: null };
+            renderMatchingGame();
+            matchMessageDiv.innerHTML = '✨ Selection cleared.';
+            return;
+        }
+        if (selectedSide === side) {
+            currentSelected = { side, id };
+            renderMatchingGame();
+            matchMessageDiv.innerHTML = `🔄 Switched selection: "${item.text.substring(0, 45)}..."`;
+            return;
+        }
+
+        let leftItem, rightItem;
+        if (selectedSide === 'left' && side === 'right') {
+            leftItem = leftItems.find(i => i.id === selectedId);
+            rightItem = rightItems.find(i => i.id === id);
+        } else if (selectedSide === 'right' && side === 'left') {
+            leftItem = leftItems.find(i => i.id === id);
+            rightItem = rightItems.find(i => i.id === selectedId);
+        } else {
+            currentSelected = { side: null, id: null };
+            renderMatchingGame();
+            return;
+        }
+        if (leftItem && rightItem) tryMatch(leftItem, rightItem);
+        else {
+            matchMessageDiv.innerHTML = 'Unexpected error, reset.';
+            currentSelected = { side: null, id: null };
+            renderMatchingGame();
+        }
+    }
+
+    function renderMatchingGame() {
+        const leftHtml = `
+            <div class="column">
+                <h3>🇨🇳 Chinese</h3>
+                <div class="card-list" id="leftList">
+                    ${leftItems.map(item => {
+                        const isSelected = (currentSelected.side === 'left' && currentSelected.id === item.id);
+                        const matchedClass = item.matched ? 'matched' : '';
+                        const selectedClass = isSelected ? 'selected' : '';
+                        return `<div class="card ${matchedClass} ${selectedClass}" data-side="left" data-id="${item.id}">${item.text}</div>`;
+                    }).join('')}
+                </div>
+            </div>
+        `;
+        const rightHtml = `
+            <div class="column">
+                <h3>🇬🇧 English</h3>
+                <div class="card-list" id="rightList">
+                    ${rightItems.map(item => {
+                        const isSelected = (currentSelected.side === 'right' && currentSelected.id === item.id);
+                        const matchedClass = item.matched ? 'matched' : '';
+                        const selectedClass = isSelected ? 'selected' : '';
+                        return `<div class="card ${matchedClass} ${selectedClass}" data-side="right" data-id="${item.id}">${item.text}</div>`;
+                    }).join('')}
+                </div>
+            </div>
+        `;
+        matchGrid.innerHTML = leftHtml + rightHtml;
+        document.querySelectorAll('#leftList .card, #rightList .card').forEach(card => {
+            card.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const side = card.getAttribute('data-side');
+                const id = card.getAttribute('data-id');
+                if (!card.classList.contains('matched')) {
+                    handleCardClick(side, id);
+                } else {
+                    matchMessageDiv.innerHTML = '🔒 Already matched card. Reset if you want to restart.';
+                }
+            });
+        });
+    }
+
+    // ---------- 2. Dialogue Summary & Word Bank Cloze (5 key terms only) ----------
+    // Correct answers based on the key vocabulary from the sentences
+    const CORRECT_ANSWERS = [
+        "reached an agreement",   // blank 0 : reached an agreement
+        "prestige",               // blank 1 : prestige
+        "cooperate",              // blank 2 : cooperate
+        "overlooked",             // blank 3 : overlooked
+        "legal effect"            // blank 4 : legal effect
+    ];
+
+    // Get shuffled word bank (only the 5 correct terms)
+    function getShuffledWordBank() {
+        return shuffleArray([...CORRECT_ANSWERS]);
+    }
+
+    let activeWordForFill = null;
+
+    // Generate a coherent dialogue summary that integrates the key phrases naturally
+    function generateFillBlankGame() {
+        const fillDiv = document.createElement('div');
+        fillDiv.className = 'fill-section';
+        
+        // Creative dialogue summary based on the five original sentences
+        const summaryHTML = `
+            <div class="fill-header">
+                ✍️ Cloze Exercise: Business Dialogue Summary
+                <span style="font-size:0.8rem;">🎯 Click a word → then click a blank</span>
+            </div>
+            <div class="summary-text">
+                <strong>📖 Dialogue Summary (Based on real negotiation)</strong><br><br>
+                After a productive meeting, both parties have finally 
+                <span class="fill-slot" data-slot-index="0">______①______</span>. 
+                The client expressed deep admiration: "From your serious attitude, I understand why your company enjoys high 
+                <span class="fill-slot" data-slot-index="1">______②______</span> in this field." 
+                They agreed that it was a wise choice to 
+                <span class="fill-slot" data-slot-index="2">______③______</span> with each other. 
+                Before finalizing, the legal team decided: "We need to check all the items to make sure nothing has been 
+                <span class="fill-slot" data-slot-index="3">______④______</span>." 
+                Finally, they confirmed that the contract would have 
+                <span class="fill-slot" data-slot-index="4">______⑤______</span> after the signature.
+            </div>
+        `;
+        
+        // Word bank with shuffled 5 terms
+        const shuffledTerms = getShuffledWordBank();
+        const wordBankHTML = `
+            <div class="wordbank-box">
+                <div class="wordbank-title">
+                    📦 WORD BANK (Exactly 5 correct answers - shuffled)
+                    <span id="activeWordIndicator" style="font-size:0.8rem; background:#d9e6f2; padding:4px 12px; border-radius:40px;">⚡ No word selected</span>
+                </div>
+                <div class="wordbank-buttons" id="wordBankButtons">
+                    ${shuffledTerms.map(word => `<button class="word-btn" data-word="${word.replace(/"/g, '&quot;')}">${word}</button>`).join('')}
+                </div>
+            </div>
+        `;
+        
+        const actionButtons = `
+            <div class="action-buttons">
+                <button class="check-btn" id="checkClozeBtn">✅ Check Answers</button>
+                <button class="clear-fill-btn" id="clearAllSlotsBtn">🗑️ Clear All Blanks</button>
+            </div>
+            <div id="clozeFeedback" class="feedback"></div>
+        `;
+        
+        fillDiv.innerHTML = summaryHTML + wordBankHTML + actionButtons;
+        
+        // Slot elements
+        const slotSpans = fillDiv.querySelectorAll('.fill-slot');
+        slotSpans.forEach(slot => {
+            slot.innerText = `______${parseInt(slot.getAttribute('data-slot-index'))+1}______`;
+            slot.classList.remove('filled');
+            slot.setAttribute('data-current-value', '');
+        });
+        
+        // Word bank interaction
+        const wordBtns = fillDiv.querySelectorAll('.word-btn');
+        const activeIndicator = fillDiv.querySelector('#activeWordIndicator');
+        
+        function updateActiveWordIndicator(word) {
+            if (activeIndicator) {
+                if (word) activeIndicator.innerText = `✨ Selected: "${word}"`;
+                else activeIndicator.innerText = `⚡ No word selected`;
+            }
+        }
+        
+        wordBtns.forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                wordBtns.forEach(b => b.classList.remove('active-word'));
+                btn.classList.add('active-word');
+                activeWordForFill = btn.getAttribute('data-word');
+                updateActiveWordIndicator(activeWordForFill);
+            });
+        });
+        
+        // Fill slot on click
+        slotSpans.forEach(slot => {
+            slot.addEventListener('click', (e) => {
+                e.stopPropagation();
+                if (!activeWordForFill) {
+                    const fb = fillDiv.querySelector('#clozeFeedback');
+                    if (fb) fb.innerHTML = '⚠️ First click a word from the Word Bank, then click on a blank.';
+                    return;
+                }
+                const slotIndex = parseInt(slot.getAttribute('data-slot-index'));
+                const newValue = activeWordForFill;
+                slot.innerText = newValue;
+                slot.classList.add('filled');
+                slot.setAttribute('data-current-value', newValue);
+                const fb = fillDiv.querySelector('#clozeFeedback');
+                if (fb) fb.innerHTML = `✔️ Blank ${slotIndex+1} filled with "${newValue}". You can change it by selecting another word and clicking again.`;
+                setTimeout(() => {
+                    if (fb && fb.innerHTML.includes('filled with')) fb.innerHTML = '';
+                }, 1500);
+            });
+        });
+        
+        // Clear all slots button
+        const clearBtn = fillDiv.querySelector('#clearAllSlotsBtn');
+        clearBtn.addEventListener('click', () => {
+            slotSpans.forEach((slot, idx) => {
+                slot.innerText = `______${idx+1}______`;
+                slot.classList.remove('filled');
+                slot.setAttribute('data-current-value', '');
+            });
+            const fb = fillDiv.querySelector('#clozeFeedback');
+            if (fb) fb.innerHTML = '🧹 All blanks cleared. Select words from the bank again.';
+            wordBtns.forEach(b => b.classList.remove('active-word'));
+            activeWordForFill = null;
+            updateActiveWordIndicator(null);
+        });
+        
+        // Check answers button: compare with correct answers (case-insensitive)
+        const checkBtn = fillDiv.querySelector('#checkClozeBtn');
+        const feedbackDiv = fillDiv.querySelector('#clozeFeedback');
+        checkBtn.addEventListener('click', () => {
+            let correctCount = 0;
+            let results = [];
+            slotSpans.forEach((slot, idx) => {
+                const currentVal = slot.getAttribute('data-current-value') || '';
+                const trimmedVal = currentVal.trim().toLowerCase();
+                const correctAns = CORRECT_ANSWERS[idx].toLowerCase();
+                const isCorrect = (trimmedVal === correctAns);
+                if (isCorrect && trimmedVal !== '') {
+                    correctCount++;
+                    results.push(`Blank ${idx+1}: ✓ "${currentVal}"`);
+                    slot.style.backgroundColor = "#e6f4ea";
+                    slot.style.borderColor = "#2e7d5e";
+                } else {
+                    results.push(`Blank ${idx+1}: ✗ expected "${CORRECT_ANSWERS[idx]}"`);
+                    slot.style.backgroundColor = "#ffe9e5";
+                    slot.style.borderColor = "#c74f2b";
+                }
+            });
+            if (correctCount === 5) {
+                feedbackDiv.innerHTML = `🏅 Perfect! All 5 blanks correct. You mastered key terms: reached an agreement, prestige, cooperate, overlooked, legal effect. 🎉`;
+            } else {
+                feedbackDiv.innerHTML = `📊 You got ${correctCount} / 5 correct. Review the dialogue summary and use the Word Bank again.<br> ${results.join(' · ')}`;
+            }
+        });
+        
+        return fillDiv;
+    }
+    
+    function unlockFillInTheBlank() {
+        if (fillUnlocked) return;
+        fillUnlocked = true;
+        fillContainer.innerHTML = '';
+        const clozeGame = generateFillBlankGame();
+        fillContainer.appendChild(clozeGame);
+        fillContainer.style.display = 'block';
+        fillContainer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+    
+    function resetAllGame() {
+        initData();
+        currentSelected = { side: null, id: null };
+        renderMatchingGame();
+        matchMessageDiv.innerHTML = '🔄 Game reset. Match all 5 pairs to unlock the Word Bank cloze.';
+        fillContainer.style.display = 'none';
+        fillContainer.innerHTML = '';
+        fillUnlocked = false;
+        gameCompleted = false;
+        activeWordForFill = null;
+    }
+    
+    function initGame() {
+        initData();
+        renderMatchingGame();
+    }
+    
+    resetBtn.addEventListener('click', resetAllGame);
+    initGame();
+</script>
+</body>
+</html>
